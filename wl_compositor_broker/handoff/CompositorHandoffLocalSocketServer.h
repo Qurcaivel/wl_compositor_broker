@@ -17,7 +17,7 @@ namespace wl_compositor_broker::handoff
         ~CompositorHandoffLocalSocketServer() override = default;
 
     signals:
-        void compositorHandoffRequested(launch::CompositorLaunchOptions,
+        void compositorHandoffRequested(wl_compositor_broker::launch::CompositorLaunchOptions,
                                         launch::WaylandSocketPassMode mode = launch::WaylandSocketPassMode::KDE);
 
     private:

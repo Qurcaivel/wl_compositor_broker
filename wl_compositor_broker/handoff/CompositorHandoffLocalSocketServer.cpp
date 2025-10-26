@@ -9,8 +9,9 @@ using namespace wl_compositor_broker::handoff;
 using namespace wl_compositor_broker::launch;
 using namespace wl_compositor_broker::protocols::handoff::v0;
 
-CompositorHandoffLocalSocketServer::CompositorHandoffLocalSocketServer(QObject *parent)
-    : QObject(parent)
+
+CompositorHandoffLocalSocketServer::CompositorHandoffLocalSocketServer(std::unique_ptr<CompositorHandoffInterfaceV0>&& iface)
+    : m_iface(std::move(iface))
 {
     const QString NAME = QString::fromLatin1(protocols::handoff::v0::LOCAL_SOCKET_NAME);
 
@@ -23,7 +24,7 @@ CompositorHandoffLocalSocketServer::CompositorHandoffLocalSocketServer(QObject *
         }
     }
 
-    connect(&m_server, &QLocalServer::newConnection, this, [this]()
+    QObject::connect(&m_server, &QLocalServer::newConnection, [this]()
     {
         // NOTE: expects no more than one connection
         QLocalSocket* connection = m_server.nextPendingConnection();
@@ -44,20 +45,20 @@ CompositorHandoffLocalSocketServer::CompositorHandoffLocalSocketServer(QObject *
                 case CompositorOption::KWIN:
                 {
                     CompositorLaunchOptions options { .Command = "kwin_wayland" };
-                    emit compositorHandoffRequested(options);
+                    m_iface->CompositorHandoffRequested(options, WaylandSocketPassMode::KDE);
                     break;
                 }
                 case CompositorOption::SWAY:
                 {
                     // sway built at feature-socket-handover branch
                     CompositorLaunchOptions options { .Command = "sway" };
-                    emit compositorHandoffRequested(options);
+                    m_iface->CompositorHandoffRequested(options, WaylandSocketPassMode::KDE);
                     break;
                 }
                 case CompositorOption::HYPRLAND:
                 {
                     CompositorLaunchOptions options { .Command = "hyprland" };
-                    emit compositorHandoffRequested(options);
+                    m_iface->CompositorHandoffRequested(options, WaylandSocketPassMode::KDE);
                     break;
                 };
                 default:

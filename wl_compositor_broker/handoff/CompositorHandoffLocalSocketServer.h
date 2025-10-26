@@ -5,22 +5,18 @@
 
 #include "launch/CompositorLaunchOptions.h"
 #include "launch/CompositorLaunchContext.h"
+#include "CompositorHandoffInterface.h"
 
 namespace wl_compositor_broker::handoff
 {
-    class CompositorHandoffLocalSocketServer : public QObject
+    class CompositorHandoffLocalSocketServer
     {
-        Q_OBJECT
 
     public:
-        explicit CompositorHandoffLocalSocketServer(QObject* parent = nullptr);
-        ~CompositorHandoffLocalSocketServer() override = default;
-
-    signals:
-        void compositorHandoffRequested(wl_compositor_broker::launch::CompositorLaunchOptions,
-                                        launch::WaylandSocketPassMode mode = launch::WaylandSocketPassMode::KDE);
+        CompositorHandoffLocalSocketServer(std::unique_ptr<CompositorHandoffInterfaceV0>&& iface);
 
     private:
         QLocalServer m_server;
+        const std::unique_ptr<CompositorHandoffInterfaceV0> m_iface;
     };
 }

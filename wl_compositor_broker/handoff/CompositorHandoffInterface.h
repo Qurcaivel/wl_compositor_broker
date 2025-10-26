@@ -1,14 +1,15 @@
 #pragma once
 
 #include "launch/CompositorLaunchOptions.h"
+#include "launch/CompositorLaunchContext.h"
 
-namespace wl_compositor_broker::Switch
+namespace wl_compositor_broker::handoff
 {
-    // TODO: use instead of Q_OBJECT's signal on Server
-    // Logical interface between Handoff broker and Switch server
-    struct CompositorSwitchInterfaceV0
+    // Logical interface between Handoff broker and Handoff server
+    struct CompositorHandoffInterfaceV0
     {
-        virtual ~CompositorSwitchInterfaceV0() = default;
-        virtual bool RequestCompositorHandoff(launch::CompositorLaunchOptions&) = 0;
+        virtual ~CompositorHandoffInterfaceV0() = default;
+        virtual void CompositorHandoffRequested(launch::CompositorLaunchOptions&,
+                                                launch::WaylandSocketPassMode) = 0;
     };
 }
